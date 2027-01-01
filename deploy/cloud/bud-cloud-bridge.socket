@@ -1,0 +1,11 @@
+[Unit]
+Description=Private Unix socket for the Bud desktop
+
+[Socket]
+ListenStream=/run/bud-cloud-bridge.sock
+SocketMode=0600
+SocketUser=bud-next
+RemoveOnStop=true
+
+[Install]
+WantedBy=sockets.target

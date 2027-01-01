@@ -1,0 +1,25 @@
+[Unit]
+Description=bud next
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bud-next
+Group=bud-next
+WorkingDirectory=/opt/bud-next/current
+Environment=BUD_WEB_DIR=/opt/bud-next/current/web/dist
+EnvironmentFile=/etc/bud-next/service.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/bud-next/current/.venv/bin/python -m bud.app.main
+Restart=on-failure
+RestartSec=3
+StateDirectory=bud-next
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

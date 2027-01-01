@@ -1,0 +1,16 @@
+[Unit]
+Description=Bud desktop public web access via the existing filtered proxy
+After=bud-cloud-screen.service bud-egress.service
+Requires=bud-egress.service
+BindsTo=bud-cloud-screen.service
+PartOf=bud-cloud-screen.service
+
+[Service]
+EnvironmentFile=/etc/bud-next/loopback.env
+ExecStartPre=/usr/bin/test -S /run/bud-egress/computer.sock
+ExecStart=/bin/bash -ec 'pid=$$(/usr/bin/docker inspect -f "{{.State.Pid}}" bud-cloud-screen); test "$$pid" -gt 1; exec /usr/bin/nsenter --no-fork -t "$$pid" -n /usr/bin/setpriv --reuid=nobody --regid=bud-ipc --clear-groups --no-new-privs /usr/bin/systemd-socket-activate -l $${BUD_LOOPBACK}:18442 /lib/systemd/systemd-socket-proxyd -c 96 /run/bud-egress/computer.sock'
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=bud-cloud-screen.service

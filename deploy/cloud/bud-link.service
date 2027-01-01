@@ -1,0 +1,27 @@
+[Unit]
+Description=Bud encrypted device relay (loopback)
+
+[Service]
+User=bud-link
+Group=bud-link
+WorkingDirectory=/opt/bud-next/current
+ExecStart=/opt/bud-next/current/.venv/bin/python -B -m bud.link.server --devices /var/lib/bud-link/devices.json --port 18795
+Restart=on-failure
+RestartSec=5
+StateDirectory=bud-link
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=160M
+TasksMax=48
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+keys.local.env
+.env*
+__pycache__/
+*.sqlite*
+.venv/
+.dev/
+node_modules/
+web/dist/
+desktop/dist/
+web/test-results/
+web/playwright-report/
+career/
+course/
+.pytest_cache/
+.ruff_cache/
+evals/results/
+*.tsbuildinfo

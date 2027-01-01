@@ -1,0 +1,14 @@
+[Unit]
+Description=Private Bud project apps in the cloud desktop
+After=bud-cloud-screen.service bud-next-computer.service
+BindsTo=bud-cloud-screen.service
+PartOf=bud-cloud-screen.service
+
+[Service]
+EnvironmentFile=/etc/bud-next/loopback.env
+ExecStart=/bin/bash -ec 'pid=$$(/usr/bin/docker inspect -f "{{.State.Pid}}" bud-cloud-screen); test "$$pid" -gt 1; exec /usr/bin/nsenter --no-fork -t "$$pid" -n /usr/bin/setpriv --reuid=nobody --regid=bud-ipc --clear-groups --no-new-privs /usr/bin/systemd-socket-activate -l $${BUD_LOOPBACK}:18443 /lib/systemd/systemd-socket-proxyd -c 32 /run/bud-next-computer/apps.sock'
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=bud-cloud-screen.service

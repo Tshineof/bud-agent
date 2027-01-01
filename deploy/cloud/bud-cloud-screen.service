@@ -1,0 +1,16 @@
+[Unit]
+Description=Bud isolated Linux desktop
+After=docker.service
+Requires=docker.service
+
+[Service]
+EnvironmentFile=/etc/bud-next/loopback.env
+Restart=on-failure
+RestartSec=8
+TimeoutStartSec=120
+ExecStart=/usr/bin/docker run --pull=never --rm --name bud-cloud-screen --network none --env HTTP_PROXY=http://${BUD_LOOPBACK}:18442 --env HTTPS_PROXY=http://${BUD_LOOPBACK}:18442 --env http_proxy=http://${BUD_LOOPBACK}:18442 --env https_proxy=http://${BUD_LOOPBACK}:18442 --env NO_PROXY=localhost,${BUD_LOOPBACK},::1 --env no_proxy=localhost,${BUD_LOOPBACK},::1 --env PROXY_SERVER=http://${BUD_LOOPBACK}:18442 --init --shm-size 384m --memory 1200m --memory-swap 1600m --pids-limit 512 --cpus 1.1 --security-opt no-new-privileges --security-opt seccomp=/etc/bud-next/chromium-seccomp.json --mount type=volume,src=bud-cloud-work,dst=/work enterprise-public-cn-beijing.cr.volces.com/vefaas-public/aio-computer@sha256:e07105f93d8a30f8e7c937b3e628d3ec3a1a90be05864c2c9cb6536c7516d5a7
+ExecStartPost=/bin/bash -ec 'for i in {1..90}; do if /usr/bin/docker exec bud-cloud-screen curl -fsS --max-time 2 http://localhost:8080/v2/computer/windows >/dev/null 2>&1; then /usr/bin/docker exec bud-cloud-screen chown 1000:1000 /work; /usr/bin/docker exec -u 1000 bud-cloud-screen xrandr -s 1280x720; exit 0; fi; sleep 1; done; exit 1'
+ExecStop=/usr/bin/docker stop -t 8 bud-cloud-screen
+
+[Install]
+WantedBy=multi-user.target
